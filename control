@@ -1,0 +1,9 @@
+Package: com.miron302.panoramax
+Name: PanoramaX
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Brings back the iOS 7 beta 4 Panorama Wallpaper, right inside the native wallpaper picker.
+Maintainer: miron302
+Author: miron302
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 15.0), firmware (<< 17.0)
