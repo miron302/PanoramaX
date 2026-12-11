@@ -78,6 +78,68 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
+			<string>Turn on Custom Sensitivity, then drag the slider. Higher means the panorama moves more for the same tilt (1.0 is the default).</string>
+			<key>label</key>
+			<string>Motion</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.miron302.panoramax/prefs</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.miron302.panoramax</string>
+			<key>key</key>
+			<string>customSensitivity</string>
+			<key>label</key>
+			<string>Custom Sensitivity</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.miron302.panoramax/prefs</string>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<real>1.0</real>
+			<key>defaults</key>
+			<string>com.miron302.panoramax</string>
+			<key>key</key>
+			<string>sensitivity</string>
+			<key>max</key>
+			<real>3.0</real>
+			<key>min</key>
+			<real>0.3</real>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>Fades the Lock Screen panorama to black together with LastLook's always-on display, so LastLook's content sits on a normal black background. Does nothing if LastLook isn't installed.</string>
+			<key>label</key>
+			<string>Compatibility</string>
+		</dict>
+		<dict>
+			<key>PostNotification</key>
+			<string>com.miron302.panoramax/prefs</string>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.miron302.panoramax</string>
+			<key>key</key>
+			<string>lastLookCompat</string>
+			<key>label</key>
+			<string>LastLook Compatibility</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
 			<string>PanoramaX v1.0.0 · by miron302</string>
 		</dict>
 		<dict>

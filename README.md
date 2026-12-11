@@ -1,7 +1,5 @@
 # PanoramaX
 
-## WARNING: This is the development branch, the build on this branch are unsatable and are **NOT** guranteed to work properly. If you want the latest stable builds the switch to the main branch.
-
 **Panorama Wallpapers are back.** PanoramaX restores the wallpaper that Apple pulled in iOS 7 beta 5: a wide panoramic photo that slides sideways as you tilt your iPhone, so you can look around inside it.
 
 It lives where you'd expect it, inside Apple's own **Add New Wallpaper** screen, as its own **Panorama** button.
@@ -35,6 +33,13 @@ You can also pick and import panoramas from **Settings → Panorama**. If the Lo
 To remove one of your own panoramas, touch and hold it and tap **Delete**. The built-in ones can't be deleted.
 
 PanoramaX saves your imports as screen-height JPEGs so they load instantly and don't eat storage. Your originals in Photos are never touched. Imports are stored in `/var/mobile/Library/PanoramaX/Imported/`.
+
+## Settings
+
+Open **Settings → Panorama** for a few extras:
+
+- **Custom Sensitivity:** turn it on and drag the slider to make the panorama move more or less for the same tilt.
+- **LastLook Compatibility:** if you use LastLook, the Lock Screen panorama fades to black together with its always-on display, so everything looks normal instead of a black box over a bright panorama. It does nothing if LastLook isn't installed.
 
 ## Battery
 

@@ -2,6 +2,8 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
+#import <mach-o/dyld.h>
+#import <strings.h>
 #import "PXStore.h"
 #import "PXPanoramaView.h"
 #import "PXMotion.h"
@@ -77,6 +79,41 @@ static void PXScan(UIView *v, int depth, CGSize screen, NSMutableArray *out) {
     for (UIView *s in v.subviews) PXScan(s, depth + 1, screen, out);
 }
 
+// ---------------------------------------------------------------- LastLook helpers
+// LastLook (by AnthoPak) fades the wallpaper to a true-black background when you lock, then shows its own content.
+static BOOL PXLastLookInstalled(void) {
+    static BOOL found; static CFAbsoluteTime lastCheck;
+    if (found) return YES;
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    if (now - lastCheck < 5) return NO;
+    lastCheck = now;
+    for (uint32_t i = 0; i < _dyld_image_count(); i++) {
+        const char *name = _dyld_get_image_name(i);
+        if (name && strcasestr(name, "lastlook")) { found = YES; PXLog(@"LastLook detected in SpringBoard"); break; }
+    }
+    return found;
+}
+
+static BOOL PXIsLastLookName(NSString *n) {
+    if ([n localizedCaseInsensitiveContainsString:@"lastlook"]) return YES;
+    return n.length > 2 && [n hasPrefix:@"LL"] && [[NSCharacterSet uppercaseLetterCharacterSet] characterIsMember:[n characterAtIndex:2]];
+}
+
+static BOOL PXViewHasLastLook(UIView *v, int depth) {
+    if (depth > 6 || v.hidden || v.alpha < 0.01) return NO;
+    NSString *c = NSStringFromClass(v.class);
+    if ([c containsString:@"Icon"] || [c containsString:@"Dock"]) return NO;
+    if (PXIsLastLookName(c)) return YES;
+    for (UIView *s in v.subviews) if (PXViewHasLastLook(s, depth + 1)) return YES;
+    return NO;
+}
+
+static CGFloat PXEffectiveAlpha(UIView *v) {
+    CGFloat a = 1;
+    for (UIView *x = v; x; x = x.superview) { if (x.hidden) return 0; a *= x.alpha; }
+    return a;
+}
+
 // ---------------------------------------------------------------- controller
 @interface PXController : NSObject
 + (instancetype)shared;
@@ -111,7 +148,9 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
     dispatch_queue_t _decodeQueue;
     BOOL _visible;
     NSTimer *_heartbeat;
+    NSTimer *_llTimer;
     NSInteger _burstGen;
+    BOOL _llFaded;
 }
 
 + (instancetype)shared {
@@ -187,6 +226,7 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
 
 - (void)settingsChanged {
     [PXSettings reload];
+    [PXMotion.shared reloadSettings];
     PXLog(@"settings changed: lockMethod=%ld homeMethod=%ld", (long)[self methodFor:PXTargetLock], (long)[self methodFor:PXTargetHome]);
     [self syncAll];
 }
@@ -195,7 +235,7 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
     NSString *key = @{@"display": @"trigDisplay", @"lock": @"trigLockState", @"front": @"trigFrontApp", @"coversheet": @"trigCoverSheet"}[reason];
     if (key && ![PXSettings boolFor:key]) return;
     [self syncAll];
-    if ([PXSettings boolFor:@"trigBurst"]) {
+    if ([PXSettings boolFor:@"trigBurst"] || [self lastLookCompatOn]) {
         NSInteger gen = ++_burstGen;
         for (NSNumber *d in @[@0.1, @0.4, @1.0, @2.5]) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(d.doubleValue * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -206,6 +246,7 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
 }
 
 - (void)updateHeartbeat {
+    [self updateLastLookTimer];
     BOOL want = [PXSettings boolFor:@"trigHeartbeat"] && _visible;
     if (want && !_heartbeat) {
         __weak typeof(self) weak = self;
@@ -326,6 +367,45 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
     }
 }
 
+// ---------------------------------------------------------------- LastLook compatibility
+- (BOOL)lastLookCompatOn { return [PXSettings boolFor:@"lastLookCompat"] && PXLastLookInstalled(); }
+
+// Apple's own lock wallpaper faded out / hidden (that is what LastLook does when it takes over the screen).
+- (BOOL)lockWallpaperFaded {
+    BOOL any = NO;
+    for (UIView *wv in _wallpaperViews.allObjects) {
+        if (!wv.window || [self variantOf:wv] != 0) continue;
+        any = YES;
+        if (PXEffectiveAlpha(wv) > 0.05) return NO;
+    }
+    return any;
+}
+
+- (BOOL)lastLookShowing {
+    if (![self lastLookCompatOn]) return NO;
+    PXVisibility *v = PXVisibility.shared;
+    if (!v.screenOn || !v.locked) return NO;
+    for (UIWindow *w in PXAllWindows()) {
+        if ([w isKindOfClass:PXOverlayWindow.class] || w.hidden || w.alpha < 0.01) continue;
+        NSString *rc = w.rootViewController ? NSStringFromClass(w.rootViewController.class) : @"";
+        if (PXIsLastLookName(NSStringFromClass(w.class)) || PXIsLastLookName(rc) || PXViewHasLastLook(w, 0)) return YES;
+    }
+    return [self lockWallpaperFaded];
+}
+
+// While locked with the screen on, check once a second whether LastLook came or went. Off the rest of the time.
+- (void)updateLastLookTimer {
+    PXVisibility *v = PXVisibility.shared;
+    BOOL want = [self lastLookCompatOn] && v.locked && v.screenOn && [self methodFor:PXTargetLock] == PXMethodOwnWindow;
+    if (want && !_llTimer) {
+        __weak typeof(self) weak = self;
+        _llTimer = [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer *t) { [weak syncOwnWindowFor:PXTargetLock]; }];
+        _llTimer.tolerance = 0.5;
+    } else if (!want && _llTimer) {
+        [_llTimer invalidate]; _llTimer = nil;
+    }
+}
+
 // ---------------------------------------------------------------- method 4: own window
 - (UIWindow *)referenceWindowFor:(PXTarget)t {
     UIWindow *best = nil;
@@ -350,7 +430,7 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
     NSString *ident = _selected[key];
     UIImage *img = ident ? _images[ident] : nil;
     if ([self methodFor:t] != PXMethodOwnWindow || !ident) {
-        if (w) { w.hidden = YES; [_ownWindows removeObjectForKey:key]; [_ownOverlays removeObjectForKey:key]; }
+        if (w) { w.hidden = YES; [_ownWindows removeObjectForKey:key]; [_ownOverlays removeObjectForKey:key]; if (t == PXTargetLock) _llFaded = NO; }
         return;
     }
     if (!img) return;
@@ -390,6 +470,27 @@ static void PXRespring(CFNotificationCenterRef c, void *o, CFStringRef n, const 
     if (ov.image != img) ov.image = img;
     [self badge:ov text:[NSString stringWithFormat:@"%@ | own window | level %.1f", t == PXTargetLock ? @"LOCK" : @"HOME", w.windowLevel]];
     BOOL show = [self ownWindowShouldShowFor:t];
+    if (t == PXTargetLock) {
+        // LastLook compatibility: fade the panorama to black together with Apple's wallpaper, so LastLook's
+        // content sits on a normal black background instead of a black box over a bright panorama.
+        if (show && [self lastLookShowing]) {
+            if (!_llFaded) {
+                _llFaded = YES;
+                [UIView animateWithDuration:0.5 delay:0 options:UIViewAnimationOptionBeginFromCurrentState animations:^{ w.alpha = 0; }
+                                 completion:^(BOOL finished) { if (self->_llFaded) w.hidden = YES; }]; // hidden = no motion, no drawing
+            }
+            return;
+        }
+        if (_llFaded) {
+            _llFaded = NO;
+            if (show) {
+                w.hidden = NO; w.alpha = 0;
+                [UIView animateWithDuration:0.4 delay:0 options:UIViewAnimationOptionBeginFromCurrentState animations:^{ w.alpha = 1; } completion:nil];
+                return;
+            }
+            w.alpha = 1;
+        }
+    }
     if (w.hidden == show) w.hidden = !show;
 }
 

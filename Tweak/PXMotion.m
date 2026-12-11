@@ -1,7 +1,8 @@
 #import "PXMotion.h"
 #import <CoreMotion/CoreMotion.h>
+#import "PXSettings.h"
 
-static const double kRange      = 0.40;   // gravity.x span (~23 degrees) that maps to the full pan
+static const double kBaseRange  = 0.40;   // gravity.x span (~23 degrees) that maps to the full pan at sensitivity 1.0
 static const double kSmoothing  = 0.18;   // low-pass factor per sample (kills jitter)
 static const double kRecenter   = 0.0015; // slow auto-recentering (fixes the "stuck at one end" problem)
 
@@ -11,6 +12,7 @@ static const double kRecenter   = 0.0015; // slow auto-recentering (fixes the "s
     BOOL _running;
     BOOL _primed;
     double _smooth, _base, _lastSent;
+    double _range;
 }
 
 + (instancetype)shared {
@@ -21,6 +23,7 @@ static const double kRecenter   = 0.0015; // slow auto-recentering (fixes the "s
 
 - (instancetype)init {
     if ((self = [super init])) {
+        _range = kBaseRange;
         _mm = [CMMotionManager new];
         _mm.deviceMotionUpdateInterval = 1.0 / 30.0; // 30 Hz is plenty and cheap
         _queue = [NSOperationQueue new];
@@ -30,7 +33,14 @@ static const double kRecenter   = 0.0015; // slow auto-recentering (fixes the "s
     return self;
 }
 
+- (void)reloadSettings {
+    double s = [PXSettings boolFor:@"customSensitivity"] ? [PXSettings doubleFor:@"sensitivity"] : 1.0;
+    s = MAX(0.3, MIN(3.0, s));
+    _range = kBaseRange / s; // higher sensitivity = less tilt needed for the full pan
+}
+
 - (void)start {
+    [self reloadSettings];
     if (_running || !_mm.deviceMotionAvailable) return;
     _running = YES;
     _primed = NO;
@@ -50,7 +60,7 @@ static const double kRecenter   = 0.0015; // slow auto-recentering (fixes the "s
     if (!_primed) { _smooth = _base = g; _lastSent = 2; _primed = YES; }
     _smooth += (g - _smooth) * kSmoothing;
     _base   += (_smooth - _base) * kRecenter;
-    double x = MAX(-1.0, MIN(1.0, (_smooth - _base) / kRange));
+    double x = MAX(-1.0, MIN(1.0, (_smooth - _base) / _range));
     double n = tanh(1.5 * x) / tanh(1.5);              // soft ends instead of a hard wall
     if (fabs(n - _lastSent) < 0.0005) return;          // nothing changed, don't wake the main thread
     _lastSent = n;
