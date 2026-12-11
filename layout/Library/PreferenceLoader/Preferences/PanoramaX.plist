@@ -7,6 +7,7 @@
 		<key>bundle</key><string>PanoramaXPrefs</string>
 		<key>cell</key><string>PSLinkCell</string>
 		<key>detail</key><string>PXRootListController</string>
+		<key>icon</key><string>icon.png</string>
 		<key>isController</key><true/>
 		<key>label</key><string>Panorama</string>
 	</dict>

@@ -5,7 +5,7 @@ static NSDictionary *PXDefaults(void) {
     dispatch_once(&once, ^{
         d = @{
             // how the panorama is drawn: 0 off, 1 wallpaper views (by variant), 2 wallpaper views (any variant), 3 smart scan, 4 own window
-            @"lockMethod": @1, @"homeMethod": @1,
+            @"lockMethod": @4, @"homeMethod": @3,
             // when PanoramaX re-checks the overlay
             @"trigLayout": @YES, @"trigMoveToWindow": @YES, @"trigAddSubview": @YES,
             @"trigLockState": @YES, @"trigDisplay": @YES, @"trigFrontApp": @YES,
@@ -23,6 +23,9 @@ static NSDictionary *PXDefaults(void) {
 
 static NSDictionary *cache;
 
+// Everything except these is fixed to the defaults above (stale values left over from testing are ignored).
+static NSSet *PXUserKeys(void) { return [NSSet setWithObject:@"windowPlacement"]; }
+
 @implementation PXSettings
 
 + (void)reload {
@@ -35,11 +38,12 @@ static NSDictionary *cache;
 }
 
 + (id)valueFor:(NSString *)key {
+    if (![PXUserKeys() containsObject:key]) return PXDefaults()[key];
     if (!cache) [self reload];
     return cache[key] ?: PXDefaults()[key];
 }
 
 + (BOOL)boolFor:(NSString *)key { return [[self valueFor:key] boolValue]; }
 + (NSInteger)intFor:(NSString *)key { return [[self valueFor:key] integerValue]; }
-+ (NSArray<NSString *> *)optionKeys { return PXDefaults().allKeys; }
++ (NSArray<NSString *> *)optionKeys { return PXUserKeys().allObjects; }
 @end

@@ -24,6 +24,8 @@ It lives where you'd expect it, inside Apple's own **Add New Wallpaper** screen,
 3. Pick a panorama. Tilt your phone to preview it.
 4. Tap **Set**, then choose **Lock Screen**, **Home Screen** or **Both**.
 
+You can also pick and import panoramas from **Settings → Panorama**. If the Lock Screen panorama is hidden or covers the clock, change **Lock Screen → Placement** there.
+
 ### Add your own panoramas
 
 1. Open the **Panorama** button and tap the **+** in the top corner.

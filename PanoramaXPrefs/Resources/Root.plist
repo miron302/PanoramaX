@@ -8,7 +8,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Pick a panorama, then choose Lock Screen, Home Screen or both. The + button inside lets you import your own photos.</string>
+			<string>Choose a panorama, then pick Lock Screen, Home Screen or both. Use + inside to add your own photos.</string>
 			<key>label</key>
 			<string>Panorama wallpaper</string>
 		</dict>
@@ -40,251 +40,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>How the panorama is drawn on the Lock Screen. If it vanishes, looks dark or hides the clock, try another method. 4 uses the placement setting below.</string>
+			<string>If the panorama is hidden or covers the clock, try another placement.</string>
 			<key>label</key>
-			<string>Lock Screen method</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSLinkListCell</string>
-			<key>default</key>
-			<integer>1</integer>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>detail</key>
-			<string>PSListItemsController</string>
-			<key>key</key>
-			<string>lockMethod</string>
-			<key>label</key>
-			<string>Lock Screen method</string>
-			<key>validTitles</key>
-			<array>
-				<string>Off (don't touch)</string>
-				<string>1 · Wallpaper views (by variant)</string>
-				<string>2 · Wallpaper views (every one)</string>
-				<string>3 · Smart scan (find wallpaper / poster views)</string>
-				<string>4 · Own window</string>
-			</array>
-			<key>validValues</key>
-			<array>
-				<integer>0</integer>
-				<integer>1</integer>
-				<integer>2</integer>
-				<integer>3</integer>
-				<integer>4</integer>
-			</array>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>Same idea for the Home Screen.</string>
-			<key>label</key>
-			<string>Home Screen method</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSLinkListCell</string>
-			<key>default</key>
-			<integer>1</integer>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>detail</key>
-			<string>PSListItemsController</string>
-			<key>key</key>
-			<string>homeMethod</string>
-			<key>label</key>
-			<string>Home Screen method</string>
-			<key>validTitles</key>
-			<array>
-				<string>Off (don't touch)</string>
-				<string>1 · Wallpaper views (by variant)</string>
-				<string>2 · Wallpaper views (every one)</string>
-				<string>3 · Smart scan (find wallpaper / poster views)</string>
-				<string>4 · Own window</string>
-			</array>
-			<key>validValues</key>
-			<array>
-				<integer>0</integer>
-				<integer>1</integer>
-				<integer>2</integer>
-				<integer>3</integer>
-				<integer>4</integer>
-			</array>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>When PanoramaX re-checks that the panorama is still showing. Turn extras on if it vanishes. Turn them off one at a time to find which one causes trouble.</string>
-			<key>label</key>
-			<string>Re-apply triggers</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigLayout</string>
-			<key>label</key>
-			<string>When Apple lays out the wallpaper</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigMoveToWindow</string>
-			<key>label</key>
-			<string>When the wallpaper view appears</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigAddSubview</string>
-			<key>label</key>
-			<string>When Apple adds a layer on top</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigLockState</string>
-			<key>label</key>
-			<string>On lock / unlock</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigDisplay</string>
-			<key>label</key>
-			<string>On screen on / off</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigFrontApp</string>
-			<key>label</key>
-			<string>When switching apps / going Home</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigCoverSheet</string>
-			<key>label</key>
-			<string>When the Lock / Home Screen controllers appear</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigBurst</string>
-			<key>label</key>
-			<string>Re-check 4 times after every event</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>trigHeartbeat</string>
-			<key>label</key>
-			<string>Re-check every 1.5 s while visible</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>footerText</key>
-			<string>Hide Apple's wallpaper hides everything else in the same view (stops the original flashing back). Bottom puts the panorama behind Apple's layers instead of on top. Placement only matters for method 4.</string>
-			<key>label</key>
-			<string>Overlay behaviour</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>hideOriginal</string>
-			<key>label</key>
-			<string>Hide Apple's wallpaper behind it</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>overlayAtBottom</string>
-			<key>label</key>
-			<string>Put overlay at the bottom (behind Apple's layers)</string>
+			<string>Lock Screen</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -300,11 +58,11 @@
 			<key>key</key>
 			<string>windowPlacement</string>
 			<key>label</key>
-			<string>Own window placement</string>
+			<string>Placement</string>
 			<key>validTitles</key>
 			<array>
-				<string>Just below Apple's window</string>
-				<string>Just above Apple's window</string>
+				<string>Below Apple's layer</string>
+				<string>Above Apple's layer</string>
 				<string>Behind everything</string>
 				<string>Above everything</string>
 			</array>
@@ -317,80 +75,10 @@
 			</array>
 		</dict>
 		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>debugBadge</string>
-			<key>label</key>
-			<string>Show debug badge on the overlay</string>
-		</dict>
-		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Freeze shows the panorama without moving it, to separate placement bugs from motion bugs. Move everywhere is for testing only and uses battery.</string>
-			<key>label</key>
-			<string>Motion</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>motionOff</string>
-			<key>label</key>
-			<string>Freeze (no motion)</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>ignoreVisibility</string>
-			<key>label</key>
-			<string>Move even in apps / screen off</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Add New Wallpaper screen</string>
-		</dict>
-		<dict>
-			<key>PostNotification</key>
-			<string>com.miron302.panoramax/prefs</string>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.miron302.panoramax</string>
-			<key>key</key>
-			<string>galleryButton</string>
-			<key>label</key>
-			<string>Panorama button in Add New Wallpaper</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Tools</string>
+			<string>PanoramaX v1.0.0 · by miron302</string>
 		</dict>
 		<dict>
 			<key>action</key>
@@ -399,22 +87,6 @@
 			<string>PSButtonCell</string>
 			<key>label</key>
 			<string>Respring</string>
-		</dict>
-		<dict>
-			<key>action</key>
-			<string>resetOptions</string>
-			<key>cell</key>
-			<string>PSButtonCell</string>
-			<key>label</key>
-			<string>Reset all options</string>
-		</dict>
-		<dict>
-			<key>action</key>
-			<string>dumpTree</string>
-			<key>cell</key>
-			<string>PSButtonCell</string>
-			<key>label</key>
-			<string>Write view-tree dump</string>
 		</dict>
 	</array>
 	<key>title</key>
